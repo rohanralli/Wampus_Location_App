@@ -1,0 +1,43 @@
+
+<!doctype html>
+<html>
+<head>
+  <title>Location Demo</title>
+</head>
+<body>
+  <h1>Get My Location</h1>
+  <button id="getLocationBtn">Get Location</button>
+  <pre id="output"></pre>
+
+  <script>
+    const outputEl = document.getElementById('output');
+
+    async function postLocation(data) {
+      const res = await fetch('/report-location', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      return res.json();
+    }
+
+    document.getElementById('getLocationBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        outputEl.textContent = 'Geolocation not supported.';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const coords = {
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+          accuracy: pos.coords.accuracy
+        };
+        outputEl.textContent = JSON.stringify(coords, null, 2);
+        await postLocation(coords);
+      }, err => {
+        outputEl.textContent = 'Error: ' + err.message;
+      }, { enableHighAccuracy: true });
+    });
+  </script>
+</body>
+</html>
